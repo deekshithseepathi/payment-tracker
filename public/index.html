@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b101b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>PayTrack — Daily Payment &amp; Ledger</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <h1>PayTrack</h1>
+          <p class="subtitle">Track money given, money taken, loan apps &amp; daily spending</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="netPositionPill" class="net-pill" title="Money owed to you minus money you owe">
+          Net Position: <strong>₹0</strong>
+        </div>
+        <span id="saveStatus" class="save-status">Saved</span>
+        <label class="currency-picker" title="Currency symbol">
+          <span>Currency</span>
+          <select id="currencySelect">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+          </select>
+        </label>
+        <button id="exportBtn" class="btn btn-ghost" type="button">Export</button>
+        <label class="btn btn-ghost file-btn" for="importInput">
+          Import
+          <input id="importInput" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+    </header>
+
+    <section class="summary-strip" aria-label="Overall summary">
+      <div class="summary-card summary-people">
+        <span class="summary-label">Given to People (Remaining)</span>
+        <strong id="totalReceivable" class="summary-value">₹0</strong>
+        <span id="summaryPeopleMeta" class="summary-meta">0 active people</span>
+      </div>
+      <div class="summary-card summary-borrowed">
+        <span class="summary-label">Taken from People (Remaining)</span>
+        <strong id="totalBorrowed" class="summary-value">₹0</strong>
+        <span id="summaryBorrowedMeta" class="summary-meta">0 active lenders</span>
+      </div>
+      <div class="summary-card summary-loans">
+        <span class="summary-label">Loan &amp; Credit Apps (Remaining)</span>
+        <strong id="totalPayable" class="summary-value">₹0</strong>
+        <span id="summaryLoansMeta" class="summary-meta">0 active apps</span>
+      </div>
+      <div class="summary-card summary-spent">
+        <span class="summary-label">Spent Today</span>
+        <strong id="totalSpentToday" class="summary-value">₹0</strong>
+        <span id="summarySpentMeta" class="summary-meta">0 transactions today</span>
+      </div>
+    </section>
+
+    <main class="payment-grid">
+      <!-- PAYMENT TYPE 1: GIVEN TO PEOPLE -->
+      <section class="payment-panel panel-people" aria-labelledby="peopleHeading">
+        <div class="panel-header">
+          <div>
+            <span class="payment-type-tag tag-people">Payment Type · Money Given</span>
+            <h2 id="peopleHeading">Given to People</h2>
+            <p class="panel-desc">Money you lent to others, how much they paid back &amp; remaining</p>
+          </div>
+          <button id="addPersonBtn" class="btn btn-people" type="button">+ Add Person</button>
+        </div>
+
+        <div class="panel-totals">
+          <div class="mini-stat">
+            <span>Given</span>
+            <strong id="peopleGivenTotal">₹0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Paid Back</span>
+            <strong id="peoplePaidTotal">₹0</strong>
+          </div>
+          <div class="mini-stat highlight-people">
+            <span>Remaining</span>
+            <strong id="peopleRemainingTotal">₹0</strong>
+          </div>
+        </div>
+
+        <div class="panel-toolbar">
+          <input id="peopleSearch" class="search-input" type="search" placeholder="Search person..." />
+          <label class="toggle-chip">
+            <input id="hideSettledPeople" type="checkbox" />
+            <span>Hide settled</span>
+          </label>
+        </div>
+
+        <div id="peopleList" class="card-list"></div>
+      </section>
+
+      <!-- PAYMENT TYPE 2: TAKEN FROM PEOPLE -->
+      <section class="payment-panel panel-borrowed" aria-labelledby="borrowedHeading">
+        <div class="panel-header">
+          <div>
+            <span class="payment-type-tag tag-borrowed">Payment Type · Money Taken</span>
+            <h2 id="borrowedHeading">Taken from People</h2>
+            <p class="panel-desc">Money you borrowed from others, paid back &amp; remaining to pay</p>
+          </div>
+          <button id="addBorrowedBtn" class="btn btn-borrowed" type="button">+ Add Lender</button>
+        </div>
+
+        <div class="panel-totals">
+          <div class="mini-stat">
+            <span>Taken</span>
+            <strong id="borrowedTakenTotal">₹0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Paid Back</span>
+            <strong id="borrowedPaidTotal">₹0</strong>
+          </div>
+          <div class="mini-stat highlight-borrowed">
+            <span>Remaining</span>
+            <strong id="borrowedRemainingTotal">₹0</strong>
+          </div>
+        </div>
+
+        <div class="panel-toolbar">
+          <input id="borrowedSearch" class="search-input" type="search" placeholder="Search person..." />
+          <label class="toggle-chip">
+            <input id="hideSettledBorrowed" type="checkbox" />
+            <span>Hide settled</span>
+          </label>
+        </div>
+
+        <div id="borrowedList" class="card-list"></div>
+      </section>
+
+      <!-- PAYMENT TYPE 3: LOAN & CREDIT APPS -->
+      <section class="payment-panel panel-loans" aria-labelledby="loansHeading">
+        <div class="panel-header">
+          <div>
+            <span class="payment-type-tag tag-loans">Payment Type · Apps &amp; Credit</span>
+            <h2 id="loansHeading">Loan &amp; Credit Apps</h2>
+            <p class="panel-desc">Amount you need to pay, paid so far &amp; remaining balance</p>
+          </div>
+          <button id="addLoanBtn" class="btn btn-loans" type="button">+ Add App</button>
+        </div>
+
+        <div class="panel-totals">
+          <div class="mini-stat">
+            <span>Total Due</span>
+            <strong id="loansDueTotal">₹0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Paid</span>
+            <strong id="loansPaidTotal">₹0</strong>
+          </div>
+          <div class="mini-stat highlight-loans">
+            <span>Remaining</span>
+            <strong id="loansRemainingTotal">₹0</strong>
+          </div>
+        </div>
+
+        <div class="panel-toolbar">
+          <input id="loansSearch" class="search-input" type="search" placeholder="Search loan or credit app..." />
+          <label class="toggle-chip">
+            <input id="hideSettledLoans" type="checkbox" />
+            <span>Hide paid off</span>
+          </label>
+        </div>
+
+        <div id="loansList" class="card-list"></div>
+      </section>
+
+      <!-- PAYMENT TYPE 4: DAILY SPENDING -->
+      <section class="payment-panel panel-spending" aria-labelledby="spendingHeading">
+        <div class="panel-header">
+          <div>
+            <span class="payment-type-tag tag-spending">Payment Type · Daily Expenses</span>
+            <h2 id="spendingHeading">Daily Spending</h2>
+            <p class="panel-desc">Track how much money you spent today &amp; by category</p>
+          </div>
+          <div class="date-filter-wrap">
+            <input id="spendingDateFilter" class="date-input" type="date" title="Filter by date" />
+            <button id="showAllDatesBtn" class="btn btn-ghost btn-sm" type="button">All</button>
+          </div>
+        </div>
+
+        <div class="panel-totals">
+          <div class="mini-stat highlight-spending">
+            <span id="spendingSelectedLabel">Spent Today</span>
+            <strong id="spendingSelectedTotal">₹0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>This Month</span>
+            <strong id="spendingMonthTotal">₹0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>All Time</span>
+            <strong id="spendingAllTotal">₹0</strong>
+          </div>
+        </div>
+
+        <form id="quickSpendForm" class="quick-spend-form">
+          <div class="quick-spend-row">
+            <input id="spendAmount" type="number" step="0.01" min="0.01" placeholder="Amount" required />
+            <select id="spendCategory">
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Bills">Bills</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="Other">Other</option>
+            </select>
+            <input id="spendDate" type="date" required />
+          </div>
+          <div class="quick-spend-row">
+            <input id="spendNote" type="text" placeholder="What did you spend on? (e.g., Lunch, Petrol, Groceries)" />
+            <button class="btn btn-spending" type="submit">+ Spend</button>
+          </div>
+        </form>
+
+        <div class="panel-toolbar">
+          <select id="spendingCategoryFilter" class="search-input" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Bills">Bills</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+          <span id="spendingTopCategory" class="top-cat-pill">Top: —</span>
+        </div>
+
+        <div id="spendingList" class="card-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="modalForm" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
