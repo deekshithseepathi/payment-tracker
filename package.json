@@ -1,0 +1,18 @@
+{
+  "name": "payment-tracker",
+  "version": "1.0.0",
+  "description": "Full-stack daily payment tracker for lending, borrowing, loan/credit apps, and daily spending",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js"
+  },
+  "keywords": [
+    "payment-tracker",
+    "personal-finance",
+    "ledger",
+    "nodejs",
+    "vanilla-js"
+  ],
+  "license": "MIT"
+}
